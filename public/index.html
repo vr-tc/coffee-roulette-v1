@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Coffee Roulette</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bk:#081405;--sl:#283C4D;--gn:#3EA527;--dg:#046235;
+  --wh:#fff;--au:#FFCB5F;--bl:#3367E2;--red:#E24B4A
+}
+html,body{min-height:100vh;background:var(--bk);display:flex;align-items:center;justify-content:center;padding:20px}
+.machine{background:var(--sl);border-radius:14px;border:4px solid var(--au);overflow:hidden;width:100%;max-width:540px;font-family:Georgia,serif}
+.mhead{background:var(--bk);padding:20px 16px 14px;text-align:center;border-bottom:4px solid var(--au)}
+.mtitle{font-size:26px;font-weight:900;color:var(--au);letter-spacing:5px;text-transform:uppercase}
+.msub{color:var(--gn);font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-top:3px;font-family:monospace}
+.deco{color:var(--au);font-size:14px;letter-spacing:6px;margin:6px 0;font-family:monospace}
+.nav{display:flex;background:#0a1f0a;border-bottom:3px solid var(--au)}
+.nbtn{flex:1;padding:11px 4px;background:transparent;border:none;border-right:1px solid var(--dg);color:rgba(255,203,95,0.6);font-family:monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.nbtn:last-child{border-right:none}
+.nbtn.on{background:var(--au);color:var(--bk);font-weight:700}
+.nbtn:hover:not(.on){background:rgba(255,203,95,0.08);color:var(--au)}
+.body{padding:22px 18px;background:var(--bk);min-height:460px;color:var(--wh)}
+.view{display:none}.view.on{display:block}
+.stitle{color:var(--au);font-size:13px;letter-spacing:2.5px;text-transform:uppercase;font-family:monospace;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--dg)}
+.fg{margin-bottom:14px}
+.lbl{display:block;color:var(--au);font-size:10px;letter-spacing:2px;text-transform:uppercase;font-family:monospace;margin-bottom:5px}
+.inp{width:100%;padding:11px 13px;background:var(--sl);border:2px solid var(--dg);border-radius:6px;color:var(--wh);font-family:monospace;font-size:13px;outline:none;transition:border-color .2s}
+.inp:focus{border-color:var(--au)}.inp::placeholder{color:rgba(255,255,255,0.25)}
+.btn{padding:12px 20px;border-radius:6px;font-family:monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;border:2px solid;width:100%}
+.bp{background:var(--au);color:var(--bk);border-color:var(--au);font-weight:700;font-size:13px}.bp:hover{background:var(--wh);border-color:var(--wh)}.bp:disabled{opacity:.4;cursor:not-allowed}
+.bd{background:transparent;color:var(--red);border-color:var(--red)}.bd:hover{background:var(--red);color:var(--wh)}
+.bg{background:var(--dg);color:var(--wh);border-color:var(--dg);font-size:14px;padding:14px}.bg:hover{background:var(--gn);border-color:var(--gn)}.bg:disabled{opacity:.4;cursor:not-allowed}
+.al{padding:10px 14px;border-radius:6px;margin-bottom:14px;font-family:monospace;font-size:12px;line-height:1.5}
+.as{background:rgba(62,165,39,0.12);border:1px solid var(--gn);color:var(--gn)}
+.ae{background:rgba(226,75,74,0.12);border:1px solid var(--red);color:var(--red)}
+.ai{background:rgba(51,103,226,0.12);border:1px solid var(--bl);color:#85B7EB}
+.dt{width:100%;border-collapse:collapse;font-family:monospace;font-size:11px}
+.dt th{background:var(--sl);color:var(--au);padding:7px 10px;text-align:left;border-bottom:2px solid var(--au);letter-spacing:1px;text-transform:uppercase;font-weight:700}
+.dt td{padding:7px 10px;border-bottom:1px solid rgba(4,98,53,0.4);color:var(--wh);vertical-align:middle}
+.dt tr:hover td{background:rgba(255,203,95,0.04)}
+.pc{background:var(--sl);border:2px solid var(--dg);border-radius:8px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.pn{font-size:14px;color:var(--wh);font-weight:700}
+.pe{font-size:10px;color:rgba(255,255,255,0.4);font-family:monospace;margin-top:2px}
+.pvs{color:var(--au);font-size:22px;font-weight:900;padding:0 4px}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-family:monospace;letter-spacing:.5px}
+.pa{background:rgba(62,165,39,0.18);color:var(--gn);border:1px solid rgba(62,165,39,0.4)}
+.pi{background:rgba(226,75,74,0.18);color:var(--red);border:1px solid rgba(226,75,74,0.4)}
+.ats{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.at{padding:7px 14px;background:transparent;border:1px solid var(--dg);border-radius:4px;color:rgba(255,255,255,0.4);font-family:monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.at.on{background:var(--bl);border-color:var(--bl);color:var(--wh)}.at:hover:not(.on){border-color:var(--au);color:var(--au)}
+.atc{display:none}.atc.on{display:block}
+.es{text-align:center;padding:28px;color:rgba(255,255,255,0.25);font-family:monospace;font-size:12px}
+.scard{background:var(--sl);border-radius:7px;padding:11px 14px;flex:1;min-width:100px;text-align:center}
+.snum{font-size:26px;font-weight:900}
+.slbl{color:rgba(255,255,255,0.4);font-size:9px;font-family:monospace;letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+.reel{background:var(--sl);border:3px solid var(--au);border-radius:8px;padding:18px;text-align:center;margin:14px 0;display:none}
+.rwin{overflow:hidden;height:56px;border-radius:5px;background:var(--bk);border:2px solid var(--dg);display:flex;align-items:center;justify-content:center}
+.rtxt{font-size:22px;font-family:monospace;color:var(--au);letter-spacing:6px}
+.spin{animation:flick .09s linear infinite}
+@keyframes flick{0%{opacity:1;transform:translateY(0)}50%{opacity:.5;transform:translateY(-3px)}100%{opacity:1;transform:translateY(0)}}
+.mfoot{background:#0a1f0a;border-top:3px solid var(--au);padding:10px 16px;text-align:center;font-family:monospace;font-size:9px;color:rgba(255,203,95,0.35);letter-spacing:2.5px;text-transform:uppercase}
+.divider{border:none;border-top:1px solid var(--dg);margin:16px 0}
+.sml{padding:4px 8px;background:transparent;border:1px solid var(--dg);color:var(--au);cursor:pointer;font-family:monospace;font-size:9px;border-radius:3px;letter-spacing:1px;transition:all .2s}
+.sml:hover{background:rgba(255,203,95,0.1)}
+.epop{background:var(--sl);border-radius:6px;padding:12px;margin-top:8px;display:none;font-family:monospace;font-size:11px}
+.epop .ek{color:rgba(255,203,95,0.5);font-size:10px;display:inline-block;min-width:48px}
+.epop .ev{color:rgba(255,255,255,0.6);font-size:10px}
+.epop .eb{background:var(--bk);border-radius:5px;padding:12px;margin-top:10px;color:rgba(255,255,255,0.8);line-height:1.75;font-size:11px}
+</style>
+</head>
+<body>
+<div class="machine">
+
+  <div class="mhead">
+    <div class="deco">+ - + - + - + - +</div>
+    <div class="mtitle">Coffee Roulette</div>
+    <div class="msub">Monthly Coffee Pairings</div>
+    <div class="deco" style="margin-top:6px">* * * * * * * * *</div>
+  </div>
+
+  <div class="nav">
+    <button class="nbtn on" onclick="nav('signup',this)">Sign Up</button>
+    <button class="nbtn" onclick="nav('unsub',this)">Unsubscribe</button>
+    <button class="nbtn" onclick="nav('admin',this)">Admin</button>
+  </div>
+
+  <div class="body">
+
+    <!-- SIGNUP -->
+    <div class="view on" id="v-signup">
+      <div class="stitle">/ / Join the Club</div>
+      <p style="color:rgba(255,255,255,0.5);font-size:12px;font-family:monospace;margin-bottom:18px;line-height:1.7">Each month you'll be matched with a coffee partner. No repeated pairs. Unsubscribe anytime.</p>
+      <div id="al-signup"></div>
+      <div class="fg"><label class="lbl">Full Name</label><input class="inp" id="s-name" placeholder="Jane Smith"/></div>
+      <div class="fg"><label class="lbl">Email Address</label><input class="inp" id="s-email" type="email" placeholder="jane@example.com"/></div>
+      <button class="btn bp" id="signup-btn" onclick="doSignup()">Spin the Wheel &#8594;</button>
+    </div>
+
+    <!-- UNSUBSCRIBE -->
+    <div class="view" id="v-unsub">
+      <div class="stitle">/ / Unsubscribe</div>
+      <div style="background:rgba(226,75,74,0.08);border:1px solid rgba(226,75,74,0.25);border-radius:7px;padding:13px;margin-bottom:16px;font-family:monospace;font-size:11px;color:rgba(255,255,255,0.55);line-height:1.6">You'll be removed from future pairings. Past pairing history is retained for records.</div>
+      <div id="al-unsub"></div>
+      <div class="fg"><label class="lbl">Your Email Address</label><input class="inp" id="u-email" type="email" placeholder="your@email.com"/></div>
+      <button class="btn bd" id="unsub-btn" onclick="doUnsub()">Remove Me</button>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="view" id="v-admin">
+      <div id="admin-gate">
+        <div style="text-align:center;padding:30px 16px">
+          <div style="font-size:36px;margin-bottom:12px;color:var(--au);font-family:monospace">[ ]</div>
+          <div class="stitle" style="display:block;text-align:center">Admin Access</div>
+          <div id="al-admin"></div>
+          <div class="fg" style="margin-top:14px;text-align:left"><label class="lbl">Password</label><input class="inp" id="a-pw" type="password" placeholder="Enter admin password"/></div>
+          <button class="btn bp" onclick="doAdminLogin()">Enter</button>
+        </div>
+      </div>
+
+      <div id="admin-panel" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div class="stitle" style="margin:0;border:0;padding:0">Admin Panel</div>
+          <button class="btn" style="padding:5px 10px;font-size:9px;width:auto;border-color:var(--dg);color:rgba(255,255,255,0.4);background:transparent" onclick="doAdminOut()">Logout</button>
+        </div>
+        <div class="ats">
+          <button class="at on" onclick="showAt('subscribers',this)">Subscribers</button>
+          <button class="at" onclick="showAt('pairing',this)">Run Pairing</button>
+          <button class="at" onclick="showAt('history',this)">History</button>
+          <button class="at" onclick="showAt('emails',this)">Email Log</button>
+        </div>
+        <div id="atc-subscribers" class="atc on"></div>
+        <div id="atc-pairing" class="atc">
+          <div id="al-pairing"></div>
+          <p style="color:rgba(255,255,255,0.5);font-size:11px;font-family:monospace;margin-bottom:16px;line-height:1.7">Pairs are randomised, avoiding previous matches where possible. Pairing emails are sent automatically via SendGrid.</p>
+          <div class="reel" id="reel-box">
+            <div class="rwin"><div class="rtxt spin" id="rtxt">* * *</div></div>
+            <p style="color:var(--au);font-family:monospace;font-size:10px;letter-spacing:2px;margin-top:8px">SPINNING...</p>
+          </div>
+          <div id="pair-results" style="display:none;margin-bottom:14px"></div>
+          <button class="btn bg" id="pair-btn" onclick="doPairing()">&#9673; Run Monthly Pairing</button>
+        </div>
+        <div id="atc-history" class="atc"></div>
+        <div id="atc-emails" class="atc"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="mfoot">&#9675; Coffee Roulette &middot; Powered by Chance &middot; <span id="ft-year"></span> &#9675;</div>
+</div>
+
+<script>
+document.getElementById('ft-year').textContent = new Date().getFullYear();
+
+// ─── State ────────────────────────────────────────────────────────────────
+let adminToken = null;
+const API = '/api';
+
+// ─── Helpers ─────────────────────────────────────────────────────────────
+function al(id, msg, t) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = `<div class="al a${t}">${msg}</div>`;
+}
+function clrAl(...ids) {
+  ids.forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; });
+}
+function setLoading(btnId, loading, label) {
+  const b = document.getElementById(btnId);
+  if (!b) return;
+  b.disabled = loading;
+  b.textContent = loading ? 'Please wait...' : label;
+}
+
+async function api(method, path, body, token) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (token) opts.headers['X-Admin-Token'] = token;
+  if (body)  opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+  return data;
+}
+
+// ─── Nav ─────────────────────────────────────────────────────────────────
+function nav(v, btn) {
+  document.querySelectorAll('.view').forEach(e => e.classList.remove('on'));
+  document.querySelectorAll('.nbtn').forEach(e => e.classList.remove('on'));
+  document.getElementById('v-' + v).classList.add('on');
+  btn.classList.add('on');
+  clrAl('al-signup', 'al-unsub', 'al-admin', 'al-pairing');
+  if (v === 'admin' && adminToken) renderAdmin('subscribers');
+}
+
+// ─── Sign Up ─────────────────────────────────────────────────────────────
+async function doSignup() {
+  const name  = document.getElementById('s-name').value.trim();
+  const email = document.getElementById('s-email').value.trim();
+  if (!name || !email) return al('al-signup', 'Please fill in all fields.', 'e');
+  clrAl('al-signup');
+  setLoading('signup-btn', true, 'Spin the Wheel →');
+  try {
+    const data = await api('POST', '/users/signup', { name, email });
+    al('al-signup', data.message, 's');
+    document.getElementById('s-name').value = '';
+    document.getElementById('s-email').value = '';
+  } catch (err) {
+    al('al-signup', err.message, 'e');
+  } finally {
+    setLoading('signup-btn', false, 'Spin the Wheel →');
+  }
+}
+
+// ─── Unsubscribe ─────────────────────────────────────────────────────────
+async function doUnsub() {
+  const email = document.getElementById('u-email').value.trim();
+  if (!email) return al('al-unsub', 'Please enter your email.', 'e');
+  clrAl('al-unsub');
+  setLoading('unsub-btn', true, 'Remove Me');
+  try {
+    const data = await api('POST', '/users/unsubscribe', { email });
+    al('al-unsub', data.message, 's');
+    document.getElementById('u-email').value = '';
+  } catch (err) {
+    al('al-unsub', err.message, 'e');
+  } finally {
+    setLoading('unsub-btn', false, 'Remove Me');
+  }
+}
+
+// ─── Admin login ─────────────────────────────────────────────────────────
+async function doAdminLogin() {
+  const pw = document.getElementById('a-pw').value;
+  clrAl('al-admin');
+  try {
+    const data = await api('POST', '/admin/login', { password: pw });
+    adminToken = data.token;
+    document.getElementById('admin-gate').style.display  = 'none';
+    document.getElementById('admin-panel').style.display = 'block';
+    renderAdmin('subscribers');
+  } catch (err) {
+    al('al-admin', err.message, 'e');
+  }
+}
+
+function doAdminOut() {
+  adminToken = null;
+  document.getElementById('admin-gate').style.display  = 'block';
+  document.getElementById('admin-panel').style.display = 'none';
+  document.getElementById('a-pw').value = '';
+}
+
+// ─── Admin tabs ──────────────────────────────────────────────────────────
+function showAt(tab, btn) {
+  document.querySelectorAll('.atc').forEach(e => e.classList.remove('on'));
+  document.querySelectorAll('.at').forEach(e => e.classList.remove('on'));
+  document.getElementById('atc-' + tab).classList.add('on');
+  btn.classList.add('on');
+  renderAdmin(tab);
+}
+
+async function renderAdmin(tab) {
+  if (!tab) tab = document.querySelector('.atc.on')?.id?.replace('atc-', '') || 'subscribers';
+  if (tab === 'subscribers') await renderSubs();
+  if (tab === 'history')     await renderHistory();
+  if (tab === 'emails')      await renderEmails();
+}
+
+async function renderSubs() {
+  const el = document.getElementById('atc-subscribers');
+  el.innerHTML = '<div class="es">Loading...</div>';
+  try {
+    const { stats, users } = await api('GET', '/admin/subscribers', null, adminToken);
+    let h = `<div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+      <div class="scard"><div class="snum" style="color:var(--gn)">${stats.active}</div><div class="slbl">Active</div></div>
+      <div class="scard"><div class="snum" style="color:var(--au)">${stats.total}</div><div class="slbl">Total</div></div>
+      <div class="scard"><div class="snum" style="color:var(--bl)">${stats.sessions}</div><div class="slbl">Sessions</div></div>
+    </div>
+    <table class="dt"><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Joined</th></tr></thead><tbody>`;
+    if (!users.length) {
+      h += `<tr><td colspan="4" style="text-align:center;color:rgba(255,255,255,0.3)">No users yet</td></tr>`;
+    } else {
+      users.forEach(u => {
+        const d = new Date(u.joined_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: '2-digit' });
+        h += `<tr>
+          <td style="font-weight:700">${esc(u.name)}</td>
+          <td style="color:rgba(255,255,255,0.55)">${esc(u.email)}</td>
+          <td><span class="pill ${u.active ? 'pa' : 'pi'}">${u.active ? 'Active' : 'Inactive'}</span></td>
+          <td style="color:rgba(255,255,255,0.35)">${d}</td>
+        </tr>`;
+      });
+    }
+    h += '</tbody></table>';
+    el.innerHTML = h;
+  } catch (err) {
+    el.innerHTML = `<div class="al ae">${err.message}</div>`;
+  }
+}
+
+async function renderHistory() {
+  const el = document.getElementById('atc-history');
+  el.innerHTML = '<div class="es">Loading...</div>';
+  try {
+    const sessions = await api('GET', '/admin/history', null, adminToken);
+    if (!sessions.length) { el.innerHTML = '<div class="es">No pairings have been run yet.</div>'; return; }
+    let h = '';
+    sessions.forEach(s => {
+      const d = new Date(s.ran_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+      h += `<div style="margin-bottom:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="color:var(--au);font-family:monospace;font-size:10px;letter-spacing:2px">${d.toUpperCase()}</span>
+          <span class="pill" style="background:rgba(255,203,95,0.12);color:var(--au);border:1px solid rgba(255,203,95,0.3)">${s.pairs.length} pairs &middot; ${esc(s.triggered_by)}</span>
+        </div>`;
+      s.pairs.forEach(p => {
+        h += `<div class="pc">
+          <div style="flex:1"><div class="pn">${esc(p.name1)}</div><div class="pe">${esc(p.email1)}</div></div>
+          <div class="pvs">x</div>
+          <div style="flex:1;text-align:right"><div class="pn">${esc(p.name2)}</div><div class="pe">${esc(p.email2)}</div></div>
+        </div>`;
+      });
+      h += '<hr class="divider"></div>';
+    });
+    el.innerHTML = h;
+  } catch (err) {
+    el.innerHTML = `<div class="al ae">${err.message}</div>`;
+  }
+}
+
+async function renderEmails() {
+  const el = document.getElementById('atc-emails');
+  el.innerHTML = '<div class="es">Loading...</div>';
+  try {
+    const logs = await api('GET', '/admin/emails', null, adminToken);
+    if (!logs.length) { el.innerHTML = '<div class="es">No emails sent yet.</div>'; return; }
+    const tc = { welcome: 'var(--gn)', pairing: 'var(--au)', unsubscribe: 'rgba(255,255,255,0.3)' };
+    let h = `<table class="dt"><thead><tr><th>Type</th><th>To</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody>`;
+    logs.forEach((e, i) => {
+      const d = new Date(e.sent_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
+      const c = tc[e.type] || 'var(--wh)';
+      const sid = `ep${i}`;
+      const sc = e.status === 'sent' ? 'pa' : e.status === 'failed' ? 'pi' : 'ai';
+      h += `<tr>
+        <td style="color:${c};font-weight:700">${esc(e.type)}</td>
+        <td style="color:rgba(255,255,255,0.55);font-size:10px">${esc(e.to_email)}</td>
+        <td><span class="pill ${sc}">${esc(e.status)}</span></td>
+        <td style="color:rgba(255,255,255,0.35)">${d}</td>
+        <td><button class="sml" onclick="toggleEmail('${sid}')">View</button></td>
+      </tr>
+      <tr id="${sid}" style="display:none"><td colspan="5" style="padding:4px 10px 12px">
+        <div class="epop" id="${sid}c" style="display:block">
+          <div><span class="ek">FROM</span><span class="ev">${esc(document.querySelector('title')?.textContent || 'Coffee Roulette')}</span></div>
+          <div><span class="ek">TO</span><span class="ev">${esc(e.to_email)}</span></div>
+          <div><span class="ek">SUBJ</span><span class="ev">${esc(e.subject)}</span></div>
+          <div class="eb">${esc(e.body).replace(/\n/g,'<br>')}</div>
+          ${e.error ? `<div style="color:var(--red);font-size:10px;margin-top:6px">Error: ${esc(e.error)}</div>` : ''}
+        </div>
+      </td></tr>`;
+    });
+    h += '</tbody></table>';
+    el.innerHTML = h;
+  } catch (err) {
+    el.innerHTML = `<div class="al ae">${err.message}</div>`;
+  }
+}
+
+function toggleEmail(id) {
+  const row = document.getElementById(id);
+  row.style.display = row.style.display === 'none' ? '' : 'none';
+}
+
+// ─── Pairing ─────────────────────────────────────────────────────────────
+async function doPairing() {
+  clrAl('al-pairing');
+  const btn = document.getElementById('pair-btn');
+  const reel = document.getElementById('reel-box');
+  const rtxt = document.getElementById('rtxt');
+  const results = document.getElementById('pair-results');
+  results.style.display = 'none';
+  btn.disabled = true;
+  reel.style.display = 'block';
+  const syms = ['*', '#', '@', '%', '&'];
+  const ticker = setInterval(() => {
+    rtxt.textContent = [0,1,2].map(() => syms[Math.floor(Math.random() * 5)]).join('  ');
+  }, 80);
+
+  try {
+    const data = await api('POST', '/admin/pair', null, adminToken);
+    clearInterval(ticker);
+    reel.style.display = 'none';
+
+    let h = `<div style="text-align:center;padding:14px;background:rgba(62,165,39,0.1);border:2px solid var(--gn);border-radius:8px;margin-bottom:12px">
+      <div style="color:var(--gn);font-size:17px;font-weight:700">Pairs Confirmed!</div>
+      <div style="color:rgba(255,255,255,0.4);font-size:10px;font-family:monospace;margin-top:3px">${data.pairs.length} pairs · emails dispatched via SendGrid</div>
+    </div>`;
+    data.pairs.forEach(({ u1, u2 }) => {
+      h += `<div class="pc" style="border-color:var(--dg)">
+        <div style="flex:1"><div class="pn">${esc(u1.name)}</div><div class="pe">${esc(u1.email)}</div></div>
+        <div class="pvs" style="color:var(--gn)">C</div>
+        <div style="flex:1;text-align:right"><div class="pn">${esc(u2.name)}</div><div class="pe">${esc(u2.email)}</div></div>
+      </div>`;
+    });
+    if (data.leftover) {
+      h += `<div style="font-family:monospace;font-size:10px;color:rgba(255,203,95,0.5);padding:6px 10px;background:rgba(255,203,95,0.05);border-radius:4px">! ${esc(data.leftover.name)} sat out this round (odd number)</div>`;
+    }
+    results.innerHTML = h;
+    results.style.display = 'block';
+    al('al-pairing', `Pairing complete — ${data.pairs.length} pairs made and emailed!`, 's');
+  } catch (err) {
+    clearInterval(ticker);
+    reel.style.display = 'none';
+    al('al-pairing', err.message, 'e');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ─── Utils ────────────────────────────────────────────────────────────────
+function esc(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── Keyboard shortcuts ──────────────────────────────────────────────────
+document.getElementById('s-name').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('s-email').focus(); });
+document.getElementById('s-email').addEventListener('keydown', e => { if (e.key === 'Enter') doSignup(); });
+document.getElementById('u-email').addEventListener('keydown', e => { if (e.key === 'Enter') doUnsub(); });
+document.getElementById('a-pw').addEventListener('keydown', e => { if (e.key === 'Enter') doAdminLogin(); });
+
+// Handle ?unsub=1 deep link
+if (new URLSearchParams(window.location.search).get('unsub') === '1') {
+  document.querySelector('[onclick*="unsub"]').click();
+}
+</script>
+</body>
+</html>
